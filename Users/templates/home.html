@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRCTC Dashboard - Railway Ticket Booking</title>
+    <!-- Bootstrap 4 for grid layout and icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        /* Modern CSS Variable Theme Setup */
+        :root {
+            --primary-color: #0f4c81; /* Deep Royal Railway Blue */
+            --secondary-color: #fb8c00; /* Vibrant IRCTC Orange Accent */
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Clean Modern Navbar Layout */
+        .navbar {
+            background-color: var(--primary-color) !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 0.8rem 2rem;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-brand i {
+            color: var(--secondary-color);
+        }
+
+        .welcome-text {
+            color: #fff;
+            font-size: 0.95rem;
+            margin-right: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        /* Main Booking Container Widget */
+        .search-container {
+            margin-top: 4rem;
+            margin-bottom: 4rem;
+        }
+
+        .hero-title {
+            color: var(--primary-color);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Glassmorphic Search Card Component */
+        .booking-card {
+            background: #ffffff;
+            border: none;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 2.5rem;
+        }
+
+        .form-group-custom {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group-custom i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            z-index: 10;
+        }
+
+        .form-control-custom {
+            padding-left: 45px !important;
+            height: 55px !important;
+            border-radius: 10px !important;
+            border: 2px solid #e1e5eb !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .form-control-custom:focus {
+            border-color: var(--primary-color) !important;
+            box-shadow: 0 0 0 0.2rem rgba(15, 76, 129, 0.1) !important;
+        }
+
+        label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Interactive Orange Action Button */
+        .btn-search {
+            background: var(--secondary-color);
+            border: none;
+            color: white;
+            height: 55px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 15px rgba(251, 140, 0, 0.3);
+        }
+
+        .btn-search:hover {
+            background: #e67e22;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(251, 140, 0, 0.4);
+        }
+
+        /* Features Quick Info Row */
+        .feature-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            margin-top: 2rem;
+        }
+
+        .feature-badge i {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+
+        .feature-badge span {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .modal-header .close {
+            color: white;
+        }
+        
+        .passenger-row {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar Layout -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-train"></i> IRCTC Connect
+            </a>
+            <div class="ml-auto d-flex align-items-center">
+                <!-- 🆕 LINK TO MY BOOKINGS HISTORY PANEL PAGE -->
+                <a href="{% url 'my_bookings' %}" class="btn btn-warning btn-sm font-weight-bold mr-3 rounded-pill px-3 shadow-sm">
+                    <i class="fas fa-history mr-1"></i> My Bookings
+                </a>
+                
+                <span class="welcome-text d-none d-sm-inline">
+                    <i class="fas fa-user-circle mr-1"></i> Welcome, {{ request.session.first_name }}
+                </span>
+                <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm rounded-pill px-3 ml-2">
+                    <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Grid Area -->
+    <div class="container search-container">
+        <div class="text-center mb-4">
+            <h1 class="hero-title">Book Your Train Ticket</h1>
+            <p class="text-muted">Safe, secure, and rapid reservation platform</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                <!-- Main Ticket Search Form Module -->
+                <div class="booking-card">
+                    <form action="{% url 'home' %}" method="GET">
+                        <div class="row">
+                            <!-- Source Terminal Dropdown/Input -->
+                            <div class="col-md-4">
+                                <label>From Station</label>
+                                <div class="form-group-custom">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <input type="text" class="form-control form-control-custom" name="from_station" value="{{ request.GET.from_station }}" placeholder="e.g. Nagercoil" required>
+                                </div>
+                            </div>
+
+                            <!-- Destination Terminal Dropdown/Input -->
+                            <div class="col-md-4">
+                                <label>To Station</label>
+                                <div class="form-group-custom">
+                                    <i class="fas fa-search-location"></i>
+                                    <input type="text" class="form-control form-control-custom" name="to_station" value="{{ request.GET.to_station }}" placeholder="e.g. Chennai" required>
+                                </div>
+                            </div>
+
+                            <!-- Departure Calendar Selection -->
+                            <div class="col-md-4">
+                                <label>Date of Journey</label>
+                                <div class="form-group-custom">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <input type="date" class="form-control form-control-custom" name="journey_date" value="{{ request.GET.journey_date }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Search Layout Action Button -->
+                        <div class="row mt-2">
+                            <div class="col-md-4 offset-md-4">
+                                <button type="submit" class="btn btn-search btn-block">
+                                    <i class="fas fa-search mr-2"></i> Search Trains
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Search Result Execution View Segment -->
+                    {% if searched %}
+                        <hr class="my-4">
+                        {% if trains %}
+                            <h5 class="mb-3 font-weight-bold text-secondary"><i class="fas fa-list mr-2"></i>Available Trains Found</h5>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped custom-table">
+                                    <thead class="thead-dark">
+                                        <tr>
+                                            <th>Train No</th>
+                                            <th>Train Name</th>
+                                            <th>Source</th>
+                                            <th>Destination</th>
+                                            <th>Fare Details</th>
+                                            <th>Reservation Execution</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for train in trains %}
+                                        <tr>
+                                            <td class="align-middle font-weight-bold">{{ train.train_number }}</td>
+                                            <td class="align-middle text-primary font-weight-bold">{{ train.train_name }}</td>
+                                            <td class="align-middle">{{ train.source }}</td>
+                                            <td class="align-middle">{{ train.destination }}</td>
+                                            <td class="align-middle font-weight-bold text-success">
+                                                <span>₹</span><span id="main-fare-{{ train.id }}">{{ train.ticket_price }}</span>
+                                            </td>
+                                            <td class="align-middle">
+                                                <!-- Trigger Button -->
+                                                <button type="button" class="btn btn-warning btn-sm font-weight-bold text-white px-3 shadow-sm" data-toggle="modal" data-target="#bookModal-{{ train.id }}">
+                                                    <i class="fas fa-ticket-alt mr-1"></i> Book Ticket
+                                                </button>
+
+                                                <!-- Independent Modal Element Block per train entry list -->
+                                                <div class="modal fade" id="bookModal-{{ train.id }}" tabindex="-1" aria-hidden="true">
+                                                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title font-weight-bold"><i class="fas fa-train mr-2"></i>Passenger Reservation Form</h5>
+                                                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                                            </div>
+                                                            <form action="{% url 'home' %}" method="POST">
+                                                                {% csrf_token %}
+                                                                <div class="modal-body text-left">
+                                                                    <!-- Direct Train Metadata Label Indicators -->
+                                                                    <div class="alert alert-info py-2 d-flex justify-content-between align-items-center">
+                                                                        <div>
+                                                                            <strong>Route:</strong> {{ train.train_name }} ({{ train.train_number }}) | {{ train.source }} ➔ {{ train.destination }}
+                                                                        </div>
+                                                                        <div class="text-right">
+                                                                            <span class="badge badge-primary p-2">Base Fare: ₹<span id="base-fare-{{ train.id }}" data-amount="{{ train.ticket_price }}">{{ train.ticket_price }}</span></span>
+                                                                        </div>
+                                                                    </div>
+                                                                    
+                                                                    <input type="hidden" name="train_id" value="{{ train.id }}">
+                                                                    
+                                                                    <div class="row bg-light p-3 rounded mb-3 mx-0 border">
+                                                                        <div class="col-md-6 form-group mb-0">
+                                                                            <label class="text-muted small font-weight-bold">Select Number of Passengers</label>
+                                                                            <select name="passenger_count" id="passenger_count_{{ train.id }}" class="form-control" onchange="updatePassengerFields('{{ train.id }}')">
+                                                                                <option value="1">1 Person</option>
+                                                                                <option value="2">2 Persons</option>
+                                                                                <option value="3">3 Persons</option>
+                                                                                <option value="4">4 Persons</option>
+                                                                                <option value="5">5 Persons</option>
+                                                                                <option value="6">6 Persons</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <!-- Dynamic Passenger Rows Injection Container -->
+                                                                    <h6 class="font-weight-bold text-secondary mb-3"><i class="fas fa-users mr-2"></i>Passenger Manifest Details</h6>
+                                                                    <div id="passenger_dynamic_container_{{ train.id }}">
+                                                                        <!-- Will be injected dynamically via JS -->
+                                                                    </div>
+
+                                                                    <!-- Fare Breakdown Widget Area -->
+                                                                    <div class="alert alert-warning text-right font-weight-bold mb-0" style="font-size: 1.1rem;">
+                                                                        Total Estimated Fare: <span class="text-danger">₹<span id="total-fare-{{ train.id }}">{{ train.ticket_price }}</span></span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="modal-footer bg-light">
+                                                                    <button type="button" class="btn btn-secondary font-weight-bold" data-dismiss="modal">Cancel</button>
+                                                                    <button type="submit" name="book_ticket" class="btn btn-success font-weight-bold px-4">Confirm Booking</button>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-danger mt-4 text-center font-weight-bold rounded shadow-sm">
+                                <i class="fas fa-exclamation-circle mr-2"></i> No trains found matching your requested route context.
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Information Badges Layout Block -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-badge">
+                    <i class="fas fa-percentage"></i>
+                    <span>Zero Base Charges</span>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-badge">
+                    <i class="fas fa-bolt"></i>
+                    <span>Instant PNR Processing</span>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-badge">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Secure Payment Protection</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function updatePassengerFields(trainId) {
+        const count = parseInt(document.getElementById(`passenger_count_${trainId}`).value);
+        const container = document.getElementById(`passenger_dynamic_container_${trainId}`);
+        const fareElement = document.getElementById(`base-fare-${trainId}`);
+        
+        let baseFare = parseFloat(fareElement.getAttribute('data-amount'));
+        if (isNaN(baseFare) || baseFare <= 0) {
+            let rawText = fareElement.innerText.trim();
+            baseFare = parseFloat(rawText.replace(/[^0-9.]/g, '')) || 0.0;
+        }
+        
+        container.innerHTML = '';
+        for(let i = 1; i <= count; i++) {
+            let rowHtml = `
+            <div class="passenger-row border-bottom pb-2 mb-3">
+                <div class="row">
+                    <div class="form-group col-md-4 mb-2">
+                        <label class="small text-muted mb-1">Passenger ${i} Name</label>
+                        <input type="text" name="passenger_name_${i}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="form-group col-md-2 mb-2">
+                        <label class="small text-muted mb-1">Age</label>
+                        <input type="number" name="passenger_age_${i}" min="1" max="110" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="form-group col-md-3 mb-2">
+                        <label class="small text-muted mb-1">Gender</label>
+                        <select name="passenger_gender_${i}" class="form-control form-control-sm">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-3 mb-2">
+                        <label class="small text-muted mb-1">Berth Preference</label>
+                        <select name="passenger_berth_${i}" class="form-control form-control-sm">
+                            <option value="No Preference">No Preference</option>
+                            <option value="Lower">Lower</option>
+                            <option value="Middle">Middle</option>
+                            <option value="Upper">Upper</option>
+                            <option value="Side Lower">Side Lower</option>
+                            <option value="Side Upper">Side Upper</option>
+                        </select>
+                    </div>
+                </div>
+            </div>`;
+            container.insertAdjacentHTML('beforeend', rowHtml);
+        }
+        document.getElementById(`total-fare-${trainId}`).innerText = (baseFare * count).toFixed(2);
+    }
+
+    $(document).ready(function(){
+        $('.modal').on('shown.bs.modal', function () {
+            let modalId = $(this).attr('id');
+            let trainId = modalId.split('-')[1];
+            document.getElementById(`passenger_count_${trainId}`).value = "1";
+            updatePassengerFields(trainId); 
+        });
+    });
+    </script>
+</body>
+</html>

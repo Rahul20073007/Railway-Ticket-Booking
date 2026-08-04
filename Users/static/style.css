@@ -1,0 +1,174 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.container{
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    width: 1000px;
+    max-width: 100%;
+    min-height: 550px;
+    display: flex;
+    overflow: hidden;
+
+}
+.info-side {
+    flex: 1;
+    background: linear-gradient(rgba(30, 60, 114, 0.9), rgba(42, 82, 152, 0.95)), 
+                url('https://images.unsplash.com/photo-1541417904950-b855846fe074?q=80&w=600') center/cover;
+    color: #ffffff;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.brand h2 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.brand p {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+}
+
+.features {
+    margin-top: 40px;
+}
+
+.feature-item {
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+    letter-spacing: 0.5px;
+}
+
+/* Right Interactive Form Area */
+.form-side {
+    flex: 1.2;
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+}
+
+.form-box {
+    width: 100%;
+}
+
+.form-box h3 {
+    font-size: 1.75rem;
+    color: #0f172a;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 0.88rem;
+    margin-bottom: 25px;
+}
+
+/* Flexible Rows for Inputs Layout */
+.input-row {
+    display: flex;
+    gap: 15px;
+}
+
+.input-group {
+    margin-bottom: 18px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.input-group label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #ffffff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #2a5298;
+    box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+}
+
+/* Primary Form Action Button */
+.btn-primary {
+    width: 100%;
+    padding: 12px;
+    background: #1e3c72;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background: #2a5298;
+}
+
+.switch-text {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.88rem;
+    color: #64748b;
+}
+
+.switch-text a {
+    color: #1e3c72;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.switch-text a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive UI Adjustment for Mobile/Tablets */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        width: 100%;
+    }
+    .info-side {
+        display: none; /* Mobile screen-la image card structure map aagathu so hide pandrom */
+    }
+    .form-side {
+        padding: 30px 20px;
+    }
+    .input-row {
+        flex-direction: column;
+        gap: 0;
+    }
+}

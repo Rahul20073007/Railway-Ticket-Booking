@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RailConnect - Login</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <div class="info-side">
+            <div class="brand">
+                <h2>🚆RailConnect</h2>
+                <p>Track your journeys across the states</p>
+            </div>
+            <div class="features">
+                <div class="feature-item">Live PNR tracking</div>
+                <div class="feature-item">Instant Tatkal allocations</div>
+                <div class="feature-item">Zero-failure payment </div>
+            </div>
+        </div>
+        <div class="form-side">
+            <div class="form-box">
+                <h3>Welcome Back</h3>
+                <p class="subtitle">Enter credentials to access your booking system</p>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div style="color: #dc3545; background: #f8d7da; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-weight: bold; font-size: 0.9rem;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form action="/" method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="input-group">
+                        <label for="login-username">Username</label>
+                        <input type="text" id="login-username" name="user_name" placeholder="Enter your username" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" name="password" placeholder="......." required>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Sign In to Account</button>
+                </form>
+                
+                <p class="switch-text">New to RailConnect? <a href="{% url 'register' %}"> Create an account</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

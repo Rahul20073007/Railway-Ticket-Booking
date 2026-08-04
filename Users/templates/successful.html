@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Successful - IRCTC Connect</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0f4c81;
+            --success-color: #28a745;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .success-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            max-width: 650px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .success-header {
+            background: var(--success-color);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+        .ticket-body {
+            padding: 2.5rem;
+            border: 2px dashed #e1e5eb;
+            margin: 1.5rem;
+            border-radius: 12px;
+            background: #fafafa;
+        }
+        .pnr-badge {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            background: rgba(15, 76, 129, 0.1);
+            padding: 5px 15px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        .info-label {
+            font-size: 0.85rem;
+            color: #777;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .info-value {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .btn-home {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 12px 25px;
+            transition: all 0.3s;
+        }
+        .btn-home:hover {
+            color: white;
+            transform: translateY(-2px);
+        }
+        .btn-print {
+            background: #6c757d;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 12px 25px;
+            transition: all 0.3s;
+            border: none;
+        }
+        .btn-print:hover {
+            background: #5a6268;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: black;
+                padding: 0;
+            }
+            .success-card {
+                box-shadow: none;
+                max-width: 100%;
+                width: 100%;
+            }
+            .success-header {
+                background: #28a745 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .ticket-body {
+                border: 2px solid #333;
+                background: white;
+            }
+            .action-buttons-zone {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="success-card">
+        <div class="success-header">
+            <i class="fas fa-check-circle fa-4x mb-3"></i>
+            <h2 class="font-weight-bold mb-1">Booking Confirmed!</h2>
+            <p class="mb-0 opacity-75">Have a safe and comfortable journey</p>
+        </div>
+
+        <div class="ticket-body">
+            <div class="row align-items-center mb-4">
+                <div class="col-sm-6">
+                    <span class="info-label">PNR Number</span><br>
+                    <span class="pnr-badge">{{ pnr }}</span>
+                </div>
+                <div class="col-sm-6 text-sm-right mt-3 mt-sm-0">
+                    <span class="info-label">Status</span><br>
+                    <span class="badge badge-success px-3 py-2 font-weight-bold" style="font-size: 0.9rem;">CNF (Confirmed)</span>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row">
+                <div class="col-md-12 mb-2">
+                    <span class="info-label"><i class="fas fa-train mr-1"></i> Train Details</span>
+                    <div class="info-value text-primary" style="font-size: 1.2rem;">
+                        {% if train %}
+                            {{ train.train_number }} - {{ train.train_name }}
+                        {% else %}
+                            Dynamic Train Record
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <span class="info-label">From Station</span>
+                    <div class="info-value">{% if train %}{{ train.source }}{% else %}Source Terminal{% endif %}</div>
+                </div>
+                <div class="col-sm-6">
+                    <span class="info-label">To Station</span>
+                    <div class="info-value">{% if train %}{{ train.destination }}{% else %}Destination Terminal{% endif %}</div>
+                </div>
+
+                <!-- FIXED AREA: JOURNEY DATE & SCHEDULED TIMING METRICS MAP BLOCK -->
+                <div class="col-sm-6">
+                    <span class="info-label"><i class="fas fa-calendar-alt mr-1"></i> Journey Date</span>
+                    <div class="info-value text-dark">{% now "d M Y" %}</div>
+                </div>
+                <div class="col-sm-6">
+                    <span class="info-label"><i class="fas fa-clock mr-1"></i> Departure Time</span>
+                    <div class="info-value text-dark">08:30 PM (Standard Schedule)</div>
+                </div>
+
+                <div class="col-sm-6">
+                    <span class="info-label">Total Tickets Booking</span>
+                    <div class="info-value text-primary font-weight-bold">{{ count }} Person(s)</div>
+                </div>
+                <div class="col-sm-6 text-sm-right">
+                    <span class="info-label">Total Paid Fare Amount</span>
+                    <div class="info-value text-danger font-weight-bold" style="font-size: 1.2rem;">₹{{ total_fare }}</div>
+                </div>
+            </div>
+
+            <div class="bg-white p-3 border rounded mb-3 mt-2">
+                <span class="info-label mb-2 d-block text-dark font-weight-bold"><i class="fas fa-id-card mr-1"></i> Passengers List Details</span>
+                <table class="table table-sm table-borderless mb-0" style="font-size: 0.95rem;">
+                    <thead>
+                        <tr class="text-muted border-bottom" style="font-size: 0.8rem;">
+                            <th>#</th>
+                            <th>Passenger Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Berth Choice</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in passengers %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td class="font-weight-bold text-dark">{{ p.name }}</td>
+                            <td>{{ p.age }} Yrs</td>
+                            <td><span class="badge badge-light px-2">{{ p.gender }}</span></td>
+                            <td class="text-success font-weight-bold">{{ p.berth }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted small py-3">No active passenger details processed.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="text-center pb-4 action-buttons-zone">
+            <button onclick="window.print()" class="btn btn-print shadow mr-2">
+                <i class="fas fa-print mr-2"></i> Print Ticket E-Copy
+            </button>
+            <a href="{% url 'home' %}" class="btn btn-home shadow">
+                <i class="fas fa-home mr-2"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>
